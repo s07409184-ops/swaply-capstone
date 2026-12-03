@@ -237,7 +237,26 @@ v1.use(ah(async (req, res, next) => {
   next();
 }));
 v1.use(apiLimiter);
-v1.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+v1.get('/openapi.json', (req, res) => res.json(openApiSpec));
+v1.get(['/docs', '/docs/'], (req, res) => {
+  res.type('html').send(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Swaply API v1 Docs</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script>
+    window.onload = () => {
+      SwaggerUIBundle({ url: '/api/v1/openapi.json', dom_id: '#swagger-ui' });
+    };
+  </script>
+</body>
+</html>`);
+});
 
 v1.get('/health', ah(async (req, res) => {
   await db.queryOne('SELECT 1 AS ok');
