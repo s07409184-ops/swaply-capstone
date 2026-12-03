@@ -75,10 +75,15 @@ async function seed() {
   console.log('  Admin:     admin@swaply.com / Swaply123!');
   console.log('  Moderator: mod@swaply.com   / Swaply123!');
   console.log('  User:      demo@swaply.com  / Swaply123!');
-  await db.close();
 }
 
-seed().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  seed()
+    .then(() => db.close())
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}
+
+module.exports = { seed };
