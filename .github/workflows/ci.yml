@@ -1,0 +1,40 @@
+name: Swaply Capstone CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci || npm install
+
+      - name: Run database migrations & backend integration tests
+        working-directory: backend
+        env:
+          SESSION_SECRET: ci-test-secret
+        run: |
+          npm run migrate
+          npm test
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci || npm install
+
+      - name: Run frontend component tests & production build
+        working-directory: frontend
+        run: |
+          npm test
+          npm run build

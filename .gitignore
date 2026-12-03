@@ -1,0 +1,10 @@
+node_modules/
+.env
+backend/.env
+backend/database/*.sqlite*
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/uploads/seed/
+!backend/uploads/seed/*
+frontend/dist/
+coverage/

@@ -1,0 +1,67 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Swaply Community Fashion Marketplace API",
+    "version": "1.0.0",
+    "description": "RESTful v1 API for Swaply with RBAC (user, moderator, admin), WebSocket notifications/chat, Cloudinary/local uploads, and analytics."
+  },
+  "servers": [{ "url": "/api/v1", "description": "API v1 Base" }],
+  "paths": {
+    "/health": {
+      "get": { "summary": "Health check", "responses": { "200": { "description": "API healthy" } } }
+    },
+    "/auth/register": {
+      "post": { "summary": "Register a new user account", "responses": { "201": { "description": "Created" }, "409": { "description": "Email exists" } } }
+    },
+    "/auth/login": {
+      "post": { "summary": "Authenticate and start HTTP-only session", "responses": { "200": { "description": "Logged in" }, "401": { "description": "Invalid credentials" } } }
+    },
+    "/auth/logout": {
+      "post": { "summary": "Destroy active session", "responses": { "200": { "description": "Logged out" } } }
+    },
+    "/auth/me": {
+      "get": { "summary": "Get current authenticated user", "responses": { "200": { "description": "User profile" }, "401": { "description": "Not logged in" } } }
+    },
+    "/listings": {
+      "get": { "summary": "Search, filter, sort, and paginate active listings", "responses": { "200": { "description": "Paginated listings" } } },
+      "post": { "summary": "Create a new listing (multipart/form-data)", "responses": { "201": { "description": "Listing created" } } }
+    },
+    "/listings/{id}": {
+      "get": { "summary": "Get listing details", "responses": { "200": { "description": "Listing details" }, "404": { "description": "Not found" } } },
+      "put": { "summary": "Update own listing", "responses": { "200": { "description": "Updated" }, "403": { "description": "Forbidden" } } },
+      "delete": { "summary": "Delete own listing", "responses": { "200": { "description": "Deleted" }, "409": { "description": "Has transactions" } } }
+    },
+    "/wishlist": {
+      "get": { "summary": "Get user wishlist", "responses": { "200": { "description": "Wishlist items" } } }
+    },
+    "/requests": {
+      "get": { "summary": "List incoming & sent requests", "responses": { "200": { "description": "Requests list" } } },
+      "post": { "summary": "Send purchase, swap, or giveaway request", "responses": { "201": { "description": "Request created" } } }
+    },
+    "/transactions": {
+      "get": { "summary": "List user transactions", "responses": { "200": { "description": "Transactions" } } }
+    },
+    "/conversations": {
+      "get": { "summary": "List conversations", "responses": { "200": { "description": "Conversations" } } },
+      "post": { "summary": "Create or open conversation", "responses": { "200": { "description": "Conversation" } } }
+    },
+    "/notifications": {
+      "get": { "summary": "List user notifications", "responses": { "200": { "description": "Notifications" } } }
+    },
+    "/reviews": {
+      "post": { "summary": "Submit review for completed transaction", "responses": { "201": { "description": "Review saved" } } }
+    },
+    "/reports": {
+      "post": { "summary": "Report a listing or user", "responses": { "201": { "description": "Report submitted" } } }
+    },
+    "/admin/analytics": {
+      "get": { "summary": "RBAC (moderator/admin): Marketplace metrics & charts data", "responses": { "200": { "description": "Analytics payload" }, "403": { "description": "Forbidden" } } }
+    },
+    "/admin/reports": {
+      "get": { "summary": "RBAC (moderator/admin): Moderation queue", "responses": { "200": { "description": "Reports list" } } }
+    },
+    "/admin/users": {
+      "get": { "summary": "RBAC (admin): Manage users and roles", "responses": { "200": { "description": "Users list" }, "403": { "description": "Forbidden" } } }
+    }
+  }
+}
