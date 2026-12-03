@@ -1127,4 +1127,7 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, server, io };
+app.app = app;
+app.server = server;
+app.io = io;
+module.exports = app;
