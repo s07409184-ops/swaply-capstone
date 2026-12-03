@@ -20,6 +20,7 @@ const UnifiedSessionStore = require('./database/sessionStore');
 const { auth, requireRole } = require('./middleware/auth');
 const { runMaintenanceJobs, startScheduler } = require('./jobs/scheduler');
 const openApiSpec = require('./docs/openapi.json');
+const { seed } = require('./database/seed');
 
 const app = express();
 const server = http.createServer(app);
@@ -218,6 +219,23 @@ app.get('/api/health', ah(async (req, res) => {
 
 // ==================== API v1 ROUTER ====================
 const v1 = express.Router();
+let initPromise = null;
+v1.use(ah(async (req, res, next) => {
+  if (!initPromise) {
+    initPromise = (async () => {
+      await db.runMigrations();
+      if (process.env.VERCEL) {
+        const u = await db.queryOne('SELECT COUNT(*) AS c FROM users');
+        if (Number(u?.c || 0) === 0) await seed();
+      }
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  await initPromise;
+  next();
+}));
 v1.use(apiLimiter);
 v1.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
