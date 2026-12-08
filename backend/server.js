@@ -29,7 +29,13 @@ const isProd = process.env.NODE_ENV === 'production';
 
 const uploadDir = path.join(__dirname, 'uploads');
 const frontendDistDir = path.join(__dirname, '../frontend/dist');
-fs.mkdirSync(uploadDir, { recursive: true });
+if (!process.env.VERCEL) {
+  try {
+    fs.mkdirSync(uploadDir, { recursive: true });
+  } catch {
+    // Ignore on read-only serverless filesystems
+  }
+}
 
 // Cloudinary optional cloud storage
 const useCloudinary = Boolean(
@@ -74,10 +80,20 @@ async function saveUploadedImage(file) {
       stream.end(file.buffer);
     });
   }
+  if (process.env.VERCEL) {
+    return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
+  }
   const ext = MIME_EXT[file.mimetype] || '.jpg';
   const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
-  fs.writeFileSync(path.join(uploadDir, filename), file.buffer);
-  return `/uploads/${filename}`;
+  try {
+    fs.writeFileSync(path.join(uploadDir, filename), file.buffer);
+    return `/uploads/${filename}`;
+  } catch (err) {
+    if (err && (err.code === 'EROFS' || err.code === 'EACCES' || err.code === 'ENOENT')) {
+      return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
+    }
+    throw err;
+  }
 }
 
 // Strict CORS configuration
