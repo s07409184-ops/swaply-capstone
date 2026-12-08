@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { apiRequest, DEFAULT_IMG, money, normalizeListing } from '../api/client';
+import { apiRequest, DEFAULT_IMG, formatListingPrice, normalizeListing } from '../api/client';
 import { PageHeading } from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 
@@ -116,7 +116,7 @@ export function ItemDetailsPage() {
           )}
           <h1 style={{ font: "700 36px 'Playfair Display'" }}>{item.name}</h1>
           <p className="lead">{item.brand || 'Pre-loved'} · {item.category || 'Fashion'}</p>
-          <h2 className="price">{item.type === 'Give Away' ? 'Free' : money(item.price)}</h2>
+          <h2 className="price">{formatListingPrice(item)}</h2>
           <p className="muted">
             Size {item.size || '—'} · {item.condition || 'Good'}
             {item.city ? ` · ${item.city}${item.area ? `, ${item.area}` : ''}` : ''}

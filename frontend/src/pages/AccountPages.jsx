@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { apiRequest, money, normalizeListing, resolveImage, TYPE_LABELS } from '../api/client';
+import { apiRequest, formatListingPrice, normalizeListing, resolveImage, TYPE_LABELS } from '../api/client';
 import { PageHeading } from '../components/Layout';
 import { ProductGrid } from '../components/ProductCard';
 import { useAuth } from '../context/AuthContext';
@@ -206,7 +206,7 @@ export function WardrobePage() {
                 <div style={{ flex: 1 }}>
                   <b>{item.name}</b>
                   <div className="muted">
-                    {item.type} · {item.type === 'Give Away' ? 'Free' : money(item.price)} · Size {item.size} · Status: <b>{item.status}</b>
+                    {item.type} · {formatListingPrice(item)} · Size {item.size} · Status: <b>{item.status}</b>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

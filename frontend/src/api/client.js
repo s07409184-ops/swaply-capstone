@@ -34,6 +34,13 @@ export function money(n) {
   return n == null ? 'Free' : `EGP ${Number(n).toLocaleString()}`;
 }
 
+export function formatListingPrice(item) {
+  if (!item) return 'Free';
+  if (item.listing_type === 'giveaway' || item.type === 'Give Away') return 'Free';
+  if (item.listing_type === 'swap' || item.type === 'For Swap') return 'Swap';
+  return money(item.price);
+}
+
 export async function apiRequest(path, opts = {}) {
   const isFormData = opts.body instanceof FormData;
   const res = await fetch(`${API_BASE}${path}`, {

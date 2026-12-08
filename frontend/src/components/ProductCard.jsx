@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { DEFAULT_IMG, money, normalizeListing } from '../api/client';
+import { DEFAULT_IMG, formatListingPrice, normalizeListing } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
 export function ProductCard({ item }) {
@@ -48,7 +48,7 @@ export function ProductCard({ item }) {
         </div>
         <div className="product-meta">
           <span className="muted">{p.condition || 'Good'}</span>
-          <span className="price">{p.type === 'Give Away' ? 'Free' : money(p.price)}</span>
+          <span className="price">{formatListingPrice(p)}</span>
         </div>
         <div className="muted">by {p.seller || 'Swaply member'}</div>
         <Link className="btn" style={{ marginTop: 12 }} to={`/item/${p.id}`}>
